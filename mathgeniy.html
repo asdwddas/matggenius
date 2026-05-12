@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Decimal Master — 6 клас | Математика з дробами</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, 'Segoe UI', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b1120 0%, #111827 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* головний контейнер */
+        .game-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(3px);
+            border-radius: 64px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* панелі (меню, гра, результати, фідбек) */
+        .view {
+            padding: 30px 28px 40px;
+            transition: 0.2s ease;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* красиві кнопки */
+        .btn {
+            border: none;
+            font-weight: 700;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+            padding: 14px 30px;
+            font-size: 1.2rem;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+        }
+        .btn-dark {
+            background: #334155;
+            color: #f1f5f9;
+        }
+
+        /* стилізація меню */
+        .menu-card {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(16px);
+            border-radius: 60px;
+            padding: 30px 20px;
+            text-align: center;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            box-shadow: 0 20px 35px -12px black;
+        }
+        .difficulty-btn {
+            width: 220px;
+            font-size: 1.5rem;
+            padding: 14px 0;
+            margin: 10px auto;
+            border-radius: 50px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .easy { background: #16a34a; box-shadow: 0 6px 0 #14532d; }
+        .normal { background: #2563eb; box-shadow: 0 6px 0 #1e3a8a; }
+        .hard { background: #dc2626; box-shadow: 0 6px 0 #7f1d1d; }
+
+        .xp-bar-container {
+            background: #1e293b;
+            border-radius: 30px;
+            height: 20px;
+            margin: 20px auto;
+            width: 90%;
+            overflow: hidden;
+            box-shadow: inset 0 1px 4px #00000055;
+        }
+        .xp-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #c084fc, #a855f7);
+            border-radius: 30px;
+            transition: width 0.4s ease;
+        }
+        .level-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: #0f172a;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 40px;
+            color: #f0abfc;
+        }
+
+        /* ігрова зона */
+        .game-panel {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 60px;
+            padding: 20px;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #1e293b;
+            padding: 12px 20px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #cbd5e1;
+        }
+        .question-area {
+            background: #0f172acc;
+            border-radius: 48px;
+            padding: 30px 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .question-text {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #facc15;
+            text-shadow: 0 2px 5px black;
+            word-break: break-word;
+        }
+        .timer {
+            font-size: 2.5rem;
+            font-family: monospace;
+            font-weight: 800;
+            background: #00000066;
+            display: inline-block;
+            padding: 5px 25px;
+            border-radius: 60px;
+            color: #fde047;
+        }
+        input {
+            font-size: 2rem;
+            width: 280px;
+            text-align: center;
+            border: none;
+            background: #fef9c3;
+            border-radius: 60px;
+            padding: 12px 20px;
+            color: #0f172a;
+            font-weight: bold;
+            outline: none;
+        }
+        /* модальний фідбек */
+        .feedback-card {
+            background: radial-gradient(circle at top left, #312e81, #1e1b4b);
+            border-radius: 64px;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid #a78bfa;
+        }
+        .feedback-emoji {
+            font-size: 5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper" id="appRoot">
+    <!-- ГОЛОВНЕ МЕНЮ -->
+    <div id="mainMenuView" class="view">
+        <div class="menu-card">
+            <div style="font-size: 3.5rem; margin-bottom: 5px;">🧮✨</div>
+            <h1 style="font-size: 2.5rem; background: linear-gradient(135deg,#e9d5ff,#c084fc); -webkit-background-clip: text; background-clip: text; color: transparent;">DECIMAL MASTER</h1>
+            <p style="color:#94a3b8; margin-bottom: 15px;">6 клас | дроби, відсотки, рівняння</p>
+            <div class="level-text" id="menuLevelDisplay">🏆 Рівень 1</div>
+            <div class="xp-bar-container"><div class="xp-fill" id="menuXpFill"></div></div>
+            <div style="font-size: 0.9rem; color: #a5b4fc;" id="menuXpText">0 / 100 XP</div>
+
+            <div style="margin: 35px 0 15px 0;">
+                <div style="font-size: 1.7rem; font-weight: bold; color:#e9d5ff;">Оберіть рівень складності</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-top: 25px;">
+                    <button class="btn difficulty-btn easy" data-diff="Easy">🌿 ЛЕГКИЙ</button>
+                    <button class="btn difficulty-btn normal" data-diff="Normal">⚡ НОРМАЛЬНИЙ</button>
+                    <button class="btn difficulty-btn hard" data-diff="Hard">🔥 СКЛАДНИЙ</button>
+                </div>
+            </div>
+            <p style="margin-top: 20px; font-size: 0.8rem; color:#6b7280;">⚡ Прогрес зберігається автоматично (без БД)</p>
+        </div>
+    </div>
+
+    <!-- ЕКРАН ГРИ (питання + таймер) -->
+    <div id="gameView" class="view hidden">
+        <div class="game-panel">
+            <div class="stats-bar">
+                <span>🎲 Складність: <strong id="gameDifficultyLabel">Normal</strong></span>
+                <span>📊 <span id="gameProgress">0</span>/10</span>
+                <span>💯 Рахунок: <span id="gameScore">0</span></span>
+                <span>🔥 Серія: <span id="streakCount">0</span></span>
+            </div>
+            <div class="question-area">
+                <div class="timer" id="timerDisplay">⏱️ 25</div>
+                <div class="question-text" id="questionText">Завантаження...</div>
+            </div>
+            <div style="text-align: center; margin:15px 0;">
+                <input type="text" id="answerInput" placeholder="Відповідь" autocomplete="off">
+            </div>
+            <div style="display: flex; gap: 20px; justify-content: center;">
+                <button id="submitAnswerBtn" class="btn btn-primary" style="padding: 12px 28px;">✅ Відповісти</button>
+                <button id="exitToMenuBtn" class="btn btn-dark" style="padding: 12px 28px;">🏠 Меню</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЕКРАН ЗВОРОТНЬОГО ЗВ'ЯЗКУ (правильно/неправильно) -->
+    <div id="feedbackView" class="view hidden">
+        <div class="feedback-card" id="feedbackContent">
+            <div class="feedback-emoji" id="fbEmoji">✅</div>
+            <div id="fbTitle" style="font-size: 2rem; font-weight: bold; margin: 10px 0;">Правильно!</div>
+            <div id="fbMessage" style="font-size: 1.3rem; margin: 15px;">Молодець!</div>
+            <div id="fbCorrectAnswer" style="font-size: 1.5rem; background: #00000055; border-radius: 60px; padding: 8px; margin: 15px 0;"></div>
+            <button id="continueBtn" class="btn btn-success" style="padding: 14px 40px; font-size: 1.3rem;">➡️ Продовжити</button>
+        </div>
+    </div>
+
+    <!-- РЕЗУЛЬТАТИ (кінець 10 питань) -->
+    <div id="resultsView" class="view hidden">
+        <div class="menu-card" style="text-align: center;">
+            <div id="resultEmoji" style="font-size: 4rem;">🌟</div>
+            <div id="resultScore" style="font-size: 3rem; font-weight: bold;">0/10</div>
+            <div id="resultPercent" style="font-size: 1.7rem;">0%</div>
+            <div id="xpGainText" style="font-size: 1.2rem; background: #4c1d95; display: inline-block; padding: 6px 20px; border-radius: 40px; margin-top: 12px;">+0 XP</div>
+            <div id="resultMessage" style="margin: 15px 0 25px;">Вітаємо!</div>
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button id="playAgainBtn" class="btn btn-primary" style="padding: 12px 28px;">🔄 Зіграти ще</button>
+                <button id="resultsMenuBtn" class="btn btn-dark" style="padding: 12px 28px;">🏠 Головне меню</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- ЗБЕРІГАННЯ ПРОГРЕСУ (LOCALSTORAGE) ----------
+    let playerData = {
+        level: 1,
+        xp: 0,
+        xpToNext: 100
+    };
+
+    function loadProgress() {
+        const saved = localStorage.getItem("decimal_master_save");
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                playerData.level = data.level || 1;
+                playerData.xp = data.xp || 0;
+                if (playerData.level < 1) playerData.level = 1;
+                playerData.xpToNext = data.xpToNext || 100;
+                // синхронізуємо xpToNext на основі рівня (якщо некоректно)
+                if (playerData.xp >= playerData.xpToNext) recalcLevelFromXP();
+            } catch(e) {}
+        }
+        // при першому запуску нормуємо
+        if (playerData.xp >= playerData.xpToNext) recalcLevelFromXP();
+        updateMenuLevelUI();
+    }
+
+    function recalcLevelFromXP() {
+        let xpTemp = playerData.xp;
+        let lvl = playerData.level;
+        let need = playerData.xpToNext;
+        while (xpTemp >= need) {
+            xpTemp -= need;
+            lvl++;
+            need = Math.floor(need * 1.35);
+            if (need < 100) need = 100;
+        }
+        playerData.level = lvl;
+        playerData.xp = xpTemp;
+        playerData.xpToNext = need;
+    }
+
+    function saveProgress() {
+        localStorage.setItem("decimal_master_save", JSON.stringify({
+            level: playerData.level,
+            xp: playerData.xp,
+            xpToNext: playerData.xpToNext
+        }));
+    }
+
+    function addXP(amount) {
+        let oldLevel = playerData.level;
+        playerData.xp += amount;
+        let leveledUp = false;
+        while (playerData.xp >= playerData.xpToNext) {
+            playerData.xp -= playerData.xpToNext;
+            playerData.level++;
+            playerData.xpToNext = Math.floor(playerData.xpToNext * 1.35);
+            if (playerData.xpToNext < 100) playerData.xpToNext = 100;
+            leveledUp = true;
+        }
+        if (leveledUp) {
+            setTimeout(() => {
+                alert(`🎉 РІВЕНЬ ПІДВИЩЕНО! 🎉\nВітаємо! Ви досягли ${playerData.level} рівня!`);
+            }, 50);
+        }
+        saveProgress();
+        updateMenuLevelUI();
+    }
+
+    function updateMenuLevelUI() {
+        const levelSpan = document.getElementById("menuLevelDisplay");
+        if (levelSpan) levelSpan.innerHTML = `🏆 Рівень ${playerData.level}`;
+        const xpFill = document.getElementById("menuXpFill");
+        const xpText = document.getElementById("menuXpText");
+        if (xpFill) {
+            let percent = (playerData.xp / playerData.xpToNext) * 100;
+            percent = Math.min(100, percent);
+            xpFill.style.width = `${percent}%`;
+        }
+        if (xpText) xpText.innerText = `${playerData.xp} / ${playerData.xpToNext} XP`;
+    }
+
+    // Глобальний стан гри
+    let currentGame = {
+        difficulty: "Normal",
+        score: 0,
+        streak: 0,
+        questionsDone: 0,      // 0..9, 10 завершує гру
+        currentQuestionObj: null,
+        timerInterval: null,
+        canAnswer: true,
+        currentAnswer: null,
+        questionType: null,
+        timeLimit: 25,
+        totalQuestions: 10
+    };
+
+    let currentDifficultyForGame = "Normal";
+
+    // DOM елементи
+    const mainMenuDiv = document.getElementById("mainMenuView");
+    const gameDiv = document.getElementById("gameView");
+    const feedbackDiv = document.getElementById("feedbackView");
+    const resultsDiv = document.getElementById("resultsView");
+
+    // Ігрові поля
+    const gameDifficultyLabel = document.getElementById("gameDifficultyLabel");
+    const gameProgressSpan = document.getElementById("gameProgress");
+    const gameScoreSpan = document.getElementById("gameScore");
+    const streakSpan = document.getElementById("streakCount");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const questionTextSpan = document.getElementById("questionText");
+    const answerInput = document.getElementById("answerInput");
+    
+    // Фідбек елементи
+    const fbEmoji = document.getElementById("fbEmoji");
+    const fbTitle = document.getElementById("fbTitle");
+    const fbMessage = document.getElementById("fbMessage");
+    const fbCorrectAnswerSpan = document.getElementById("fbCorrectAnswer");
+    
+    // ---- ГЕНЕРАЦІЯ ПИТАНЬ (повна копія логіки Python) ----
+    function generateQuestion() {
+        const diff = currentGame.difficulty;
+        let rangeMin = 0.1, rangeMax = 20, decimals = 1, baseTime = 25;
+        if (diff === "Easy") { rangeMin = 0.1; rangeMax = 20.0; decimals = 1; baseTime = 25; }
+        else if (diff === "Normal") { rangeMin = 0.5; rangeMax = 50.0; decimals = 2; baseTime = 20; }
+        else { rangeMin = 1.0; rangeMax = 99.9; decimals = 2; baseTime = 15; }
+        
+        let levelBonus = playerData.level - 1;
+        let time_limit = Math.max(12, baseTime + levelBonus);
+        
+        const types = ["multiply","divide","add","subtract","compare","round","percent","fraction_to_decimal","find_x","three_numbers"];
+        const qType = types[Math.floor(Math.random() * types.length)];
+        currentGame.questionType = qType;
+        
+        let a = parseFloat((Math.random() * (rangeMax - rangeMin) + rangeMin).toFixed(decimals));
+        let b = parseFloat((Math.random() * (rangeMax - rangeMin) + rangeMin).toFixed(decimals));
+        let answer = null;
+        let qText = "";
+        
+        if (qType === "multiply") {
+            answer = parseFloat((a * b).toFixed(4));
+            qText = `${a} × ${b} = ?`;
+        } else if (qType === "divide") {
+            b = parseFloat((Math.random() * (rangeMax/2) + 0.5).toFixed(decimals));
+            let result = parseFloat((a * Math.floor(Math.random() * 12 + 2)).toFixed(decimals));
+            answer = parseFloat((result / b).toFixed(4));
+            qText = `${result} ÷ ${b} = ?`;
+        } else if (qType === "add") {
+            answer = parseFloat((a + b).toFixed(4));
+            qText = `${a} + ${b} = ?`;
+        } else if (qType === "subtract") {
+            if (a < b) [a,b] = [b,a];
+            answer = parseFloat((a - b).toFixed(4));
+            qText = `${a} - ${b} = ?`;
+        } else if (qType === "compare") {
+            let comp = a > b ? ">" : (a < b ? "<" : "=");
+            answer = comp;
+            qText = `${a} __ ${b}   (введи >, <, =)`;
+        } else if (qType === "round") {
+            let val = parseFloat((Math.random() * 98.7654 + 1.2345).toFixed(4));
+            let places = Math.random() < 0.5 ? 1 : 2;
+            answer = parseFloat(val.toFixed(places));
+            qText = `Округли ${val} до ${places} знаків після коми`;
+        } else if (qType === "percent") {
+            let percent = [10,25,50,75,20,30,40][Math.floor(Math.random()*7)];
+            answer = parseFloat((a * percent / 100).toFixed(4));
+            qText = `Скільки буде ${percent}% від ${a}?`;
+        } else if (qType === "fraction_to_decimal") {
+            let num = Math.floor(Math.random() * 9) + 1;
+            let den = [2,4,5,8,10][Math.floor(Math.random()*5)];
+            answer = parseFloat((num / den).toFixed(4));
+            qText = `${num}/${den} = ?`;
+        } else if (qType === "find_x") {
+            let multiplier = parseFloat((Math.random() * 6.5 + 1.5).toFixed(1));
+            let xVal = parseFloat((Math.random() * 55 + 5).toFixed(2));
+            let resultVal = parseFloat((xVal * multiplier).toFixed(2));
+            answer = xVal;
+            qText = `${resultVal} ÷ ${multiplier} = x`;
+        } else if (qType === "three_numbers") {
+            let c = parseFloat((Math.random() * (rangeMax - rangeMin) + rangeMin).toFixed(decimals));
+            answer = parseFloat((a + b - c).toFixed(4));
+            qText = `${a} + ${b} - ${c} = ?`;
+        }
+        
+        currentGame.currentAnswer = answer;
+        currentGame.timeLimit = time_limit;
+        questionTextSpan.innerText = qText;
+        return time_limit;
+    }
+    
+    function updateGameUI() {
+        gameProgressSpan.innerText = `${currentGame.questionsDone}/${currentGame.totalQuestions}`;
+        gameScoreSpan.innerText = currentGame.score;
+        streakSpan.innerText = currentGame.streak;
+        gameDifficultyLabel.innerText = currentGame.difficulty;
+    }
+    
+    function stopTimer() {
+        if (currentGame.timerInterval) {
+            clearInterval(currentGame.timerInterval);
+            currentGame.timerInterval = null;
+        }
+    }
+    
+    function startTimer(secondsLeft) {
+        let remaining = secondsLeft;
+        timerDisplay.innerText = `⏱️ ${remaining}`;
+        stopTimer();
+        currentGame.timerInterval = setInterval(() => {
+            if (!currentGame.canAnswer) return;
+            if (remaining <= 1) {
+                clearInterval(currentGame.timerInterval);
+                currentGame.timerInterval = null;
+                if (currentGame.canAnswer) {
+                    currentGame.canAnswer = false;
+                    timerDisplay.innerText = "⏱️ 0";
+                    showWrongFeedback("Час вийшов!", currentGame.currentAnswer);
+                }
+            } else {
+                remaining--;
+                timerDisplay.innerText = `⏱️ ${remaining}`;
+            }
+        }, 1000);
+    }
+    
+    async function loadNextQuestion() {
+        currentGame.canAnswer = true;
+        answerInput.value = "";
+        if (currentGame.questionsDone >= currentGame.totalQuestions) {
+            showResultsScreen();
+            return;
+        }
+        const timeLimit = generateQuestion();
+        startTimer(timeLimit);
+        updateGameUI();
+        answerInput.disabled = false;
+        answerInput.focus();
+    }
+    
+    function checkAnswerAndFeedback() {
+        if (!currentGame.canAnswer) return;
+        let userAnswerRaw = answerInput.value.trim();
+        if (userAnswerRaw === "") {
+            alert("Введи відповідь!");
+            return;
+        }
+        stopTimer();
+        currentGame.canAnswer = false;
+        let isCorrect = false;
+        let correctVal = currentGame.currentAnswer;
+        const qType = currentGame.questionType;
+        let processed = userAnswerRaw.replace(',', '.');
+        
+        if (qType === "compare") {
+            let uc = processed.toUpperCase();
+            let correctStr = String(correctVal);
+            if (uc === correctStr) isCorrect = true;
+            else isCorrect = false;
+        } else {
+            let userNum = parseFloat(processed);
+            if (isNaN(userNum)) isCorrect = false;
+            else {
+                let numCorrect = parseFloat(correctVal);
+                isCorrect = Math.abs(userNum - numCorrect) < 0.05;
+            }
+        }
+        
+        if (isCorrect) {
+            currentGame.score++;
+            currentGame.streak++;
+            showCorrectFeedback();
+        } else {
+            currentGame.streak = 0;
+            showWrongFeedback(`Неправильно!`, correctVal);
+        }
+        updateGameUI();
+    }
+    
+    function showCorrectFeedback() {
+        fbEmoji.innerText = "✅🏆";
+        fbTitle.innerText = "Правильно!";
+        fbMessage.innerText = "Чудова робота! Продовжуй у тому ж дусі ✨";
+        fbCorrectAnswerSpan.innerText = "";
+        showFeedbackScreen();
+    }
+    
+    function showWrongFeedback(customMsg, correctAns) {
+        fbEmoji.innerText = "😓📘";
+        fbTitle.innerText = "Неправильно";
+        fbMessage.innerText = customMsg || "Спробуй ще раз!";
+        let displayAnswer = (typeof correctAns === 'number') ? correctAns.toFixed(4) : correctAns;
+        fbCorrectAnswerSpan.innerText = `✅ Правильна відповідь: ${displayAnswer}`;
+        showFeedbackScreen();
+    }
+    
+    function showFeedbackScreen() {
+        gameDiv.classList.add("hidden");
+        feedbackDiv.classList.remove("hidden");
+    }
+    
+    function continueAfterFeedback() {
+        feedbackDiv.classList.add("hidden");
+        currentGame.questionsDone++;
+        if (currentGame.questionsDone >= currentGame.totalQuestions) {
+            showResultsScreen();
+        } else {
+            gameDiv.classList.remove("hidden");
+            loadNextQuestion();
+        }
+    }
+    
+    function showResultsScreen() {
+        stopTimer();
+        gameDiv.classList.add("hidden");
+        feedbackDiv.classList.add("hidden");
+        // розрахунок XP
+        let xpEarned = currentGame.score * 10 + currentGame.streak * 5;
+        let percent = (currentGame.score / currentGame.totalQuestions) * 100;
+        let emoji = "", quote = "";
+        if (percent >= 90) { emoji = "🏆🌟"; quote = "Ти справжній Decimal Master!"; }
+        else if (percent >= 70) { emoji = "👍🎓"; quote = "Дуже добре!"; }
+        else if (percent >= 50) { emoji = "👌📈"; quote = "Непогано!"; }
+        else { emoji = "💪🔥"; quote = "Не здавайся, практика робить майстром!"; }
+        
+        document.getElementById("resultEmoji").innerHTML = emoji;
+        document.getElementById("resultScore").innerText = `${currentGame.score}/${currentGame.totalQuestions}`;
+        document.getElementById("resultPercent").innerText = `${percent.toFixed(1)}%`;
+        document.getElementById("xpGainText").innerHTML = `✨ +${xpEarned} XP ✨`;
+        document.getElementById("resultMessage").innerText = quote;
+        
+        // нарахування XP та збереження
+        addXP(xpEarned);
+        updateMenuLevelUI();
+        resultsDiv.classList.remove("hidden");
+    }
+    
+    function startGameSession(difficulty) {
+        currentDifficultyForGame = difficulty;
+        currentGame = {
+            difficulty: difficulty,
+            score: 0,
+            streak: 0,
+            questionsDone: 0,
+            currentQuestionObj: null,
+            timerInterval: null,
+            canAnswer: true,
+            currentAnswer: null,
+            questionType: null,
+            timeLimit: 25,
+            totalQuestions: 10
+        };
+        updateGameUI();
+        mainMenuDiv.classList.add("hidden");
+        gameDiv.classList.remove("hidden");
+        feedbackDiv.classList.add("hidden");
+        resultsDiv.classList.add("hidden");
+        loadNextQuestion();
+    }
+    
+    // ---- ПОДІЇ КНОПОК НАВІГАЦІЇ ----
+    function exitToMainMenu() {
+        stopTimer();
+        mainMenuDiv.classList.remove("hidden");
+        gameDiv.classList.add("hidden");
+        feedbackDiv.classList.add("hidden");
+        resultsDiv.classList.add("hidden");
+        updateMenuLevelUI();
+    }
+    
+    // слухачі
+    document.querySelectorAll(".difficulty-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            const diff = btn.getAttribute("data-diff");
+            startGameSession(diff);
+        });
+    });
+    
+    document.getElementById("submitAnswerBtn")?.addEventListener("click", checkAnswerAndFeedback);
+    document.getElementById("exitToMenuBtn")?.addEventListener("click", exitToMainMenu);
+    document.getElementById("continueBtn")?.addEventListener("click", continueAfterFeedback);
+    document.getElementById("playAgainBtn")?.addEventListener("click", () => {
+        startGameSession(currentDifficultyForGame);
+    });
+    document.getElementById("resultsMenuBtn")?.addEventListener("click", exitToMainMenu);
+    answerInput?.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") checkAnswerAndFeedback();
+    });
+    
+    // старт
+    loadProgress();
+    updateMenuLevelUI();
+</script>
+</body>
+</html>
